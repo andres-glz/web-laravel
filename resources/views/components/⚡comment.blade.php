@@ -6,12 +6,27 @@ use Illuminate\Database\Eloquent\Model;
 new class extends Component {
     public Model $commentable;
     public bool $showForm = false;
+    public string $content = '';
 
     public function toggle()
     {
         $this->showForm = !$this->showForm;
     }
-    
+
+    public function add()
+    {
+        $this->validate([
+            'content' => 'required|string|max:255',
+        ]);
+
+        $this->commentable->comments()->create([
+            'user_id' => 20,
+            'content' => $this->content,
+        ]);
+
+        $this->reset('content', 'showForm');
+    }
+
     public function render()
     {
         $comments = $this->commentable->comments;
@@ -45,13 +60,27 @@ new class extends Component {
     </ul>
 
     @if (!$showForm)
-    <p class="text-gray-500">
-        <a wire:click="toggle" class="rounded-md text-xs hover:underline cursor-pointer">
-            Agregar comentario
-        </a>
-    </p>
+        <p class="text-gray-500">
+            <a wire:click="toggle" class="rounded-md text-xs hover:underline cursor-pointer">
+                Agregar comentario
+            </a>
+        </p>
     @else
-    Formulario de comentarios
+        <form wire:submit="add">
+            <div class="flex gap-2">
+                <input type="text" wire:model="content" class="w-full text-xs outline-none" placeholder="Escribe tu comentario aquí..."
+                    required autofocus>
+
+                <button type="button" wire:click="toggle" class="text-xs text-gray-300 hover:underline cursor-pointer">Cancelar</button>
+                <button type="submit"
+                    class="text-xs text-white bg-blue-600 hover:bg-blue-500 rounded-md px-2 py-1 cursor-pointer">
+                    Comentar
+                </button>
+            </div>
+            @error('content')
+                <span class="text-red-500 text-xs">{{ $message }}</span>
+            @enderror
+        </form>
     @endif
 
 </div>
