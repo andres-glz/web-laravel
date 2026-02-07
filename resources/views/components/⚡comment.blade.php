@@ -53,7 +53,7 @@ new class extends Component {
                     </span>
                 </p>
 
-                <div>&hearts;</div>
+                <livewire:heart :hearteable="$comment" />
             </li>
         @endforeach
 
